@@ -62,6 +62,14 @@ pub struct WinInput {
     start_key_at: Option<Instant>,
 }
 
+/// The bound window is the one in front, so real input reaches it without
+/// stealing focus from anywhere.
+fn foreground_is(target: TargetBinding) -> bool {
+    // SAFETY: GetForegroundWindow takes no arguments and cannot fail.
+    let front = unsafe { GetForegroundWindow() };
+    owned_by(front, target)
+}
+
 fn err(what: &'static str) -> impl Fn(windows::core::Error) -> String {
     move |e| format!("input: {what}: {e}")
 }
@@ -778,7 +786,16 @@ impl Input for WinInput {
         match mode {
             Mode::Background => {
                 self.start_key_at = None;
-                self.background(events, target.ok_or("no_target_app")?)
+                let target = target.ok_or("no_target_app")?;
+                // Posted messages are not acted on by every control (#1966):
+                // Notepad's edit area ignores WM_CHAR, so the post succeeds and
+                // nothing happens. When the bound window is already in front,
+                // real input is exact and steals no focus, so use it instead.
+                if foreground_is(target) {
+                    self.drive(events, Some(target))
+                } else {
+                    background(events, target)
+                }
             }
             Mode::Drive => self.drive(events, target),
             Mode::DryRun | Mode::Guide => Err("bad_command: nothing is posted in this mode".into()),
