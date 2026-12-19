@@ -1,0 +1,49 @@
+# Freefall on Windows
+
+The Windows client is a preview. This page lists what works, what is refused and
+why, so a refusal reads as a rule rather than a bug.
+
+## Before a task runs
+
+- **`--private NAME` needs the window to already exist.** It binds to a window by
+  app name, it does not launch one. Without a window you get
+  `no visible window of an app named "NAME"`, followed by the windows the client
+  looked at.
+- **Background mode acts only inside that window.** A click whose point falls
+  outside it is refused as `off_target_window`; a command that would move the
+  foreground is refused as `background_focus`.
+- **Consent is asked once.** The client names every hosted service that receives
+  your screen, text or audio and sends nothing before you agree. `--yes` accepts on
+  the command line; the answer is kept in `~/.freefall/client-consent.json`.
+
+## Refusals you will meet
+
+| Message | What it means | What to do |
+|---|---|---|
+| `no_target_app` | Background mode with no `--private` binding | Name the window: `--private Notepad` |
+| `off_target_window` | A guessed coordinate landed outside the bound window | Ask for the control by name instead of a position |
+| `background_focus` | The step would move the foreground window | Ask for a click at a point, or bring the window to the front |
+| `shortcuts with modifiers need drive mode` | `ctrl+s` and similar cannot be posted | Ask for the button or menu item instead |
+| `drive mode needs the app's consent flow` | Drive mode is not available in the headless client | Use background mode |
+| `confirm false … (the focused element is unknown)` | A step types into a control the accessibility layer cannot name, and the CLI has no way to answer the confirmation | Focus the field first, or use the app's own control |
+
+## A result line is not proof the input arrived
+
+A command that reports `ok=true` can still have changed nothing. Background mode
+posts window messages, and modern controls, including Notepad's editor, ignore
+posted `WM_CHAR`. This is tracked in #214 and #1966.
+
+Until it is fixed, treat `ok=true` as "the client accepted the command". Check the
+screen before trusting the result.
+
+## Things that are macOS only
+
+Drawing on screen, the menu-bar app, guide mode's pen, and drive mode's consent
+flow. The Windows client is a terminal program: it prints a plan, asks for consent
+and acts on the bound window.
+
+## Reporting a Windows problem
+
+Include the exact command, the result lines, and the brain's console output. If the
+window matters, say which app and whether it was in front. A screenshot of the
+window helps more than a description of it.
