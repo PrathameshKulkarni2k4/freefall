@@ -5,10 +5,12 @@ why, so a refusal reads as a rule rather than a bug.
 
 ## Before a task runs
 
-- **`--private NAME` needs the window to already exist.** It binds to a window by
-  app name, it does not launch one. Without a window you get
+- **`--private NAME` needs the window to already exist.** It names the executable —
+  `--private Notepad` — and it does not launch one. Without a window you get
   `no visible window of an app named "NAME"`, followed by the windows the client
-  looked at.
+  looked at. With more than one matching window, 0.3.0 takes the topmost visible one;
+  a document title or a full path to the executable does not choose between them
+  until #1671 lands, so close the extra windows first.
 - **Background mode acts only inside that window.** A click whose point falls
   outside it is refused as `off_target_window`; a command that would move the
   foreground is refused as `background_focus`.
