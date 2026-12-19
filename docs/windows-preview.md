@@ -14,7 +14,8 @@ why, so a refusal reads as a rule rather than a bug.
 - **Background mode acts only inside that window.** A click whose point falls
   outside it is refused as `off_target_window`; a command that would move the
   foreground is refused as `background_focus`.
-- **Consent is asked once.** The client names every hosted service that receives
+- **Consent is asked once per set of recipients.** A later run that adds a provider asks
+  again. The client names every hosted service that receives
   your screen, text or audio and sends nothing before you agree. `--yes` accepts on
   the command line; the answer is kept in `~/.freefall/client-consent.json`.
 
@@ -22,9 +23,9 @@ why, so a refusal reads as a rule rather than a bug.
 
 | Message | What it means | What to do |
 |---|---|---|
-| `no_target_app` | Background mode with no `--private` binding | Name the window: `--private Notepad` |
+| `background mode acts on one app: add --private APP` (exit 2) | Background mode with no `--private`; the client stops before it can send anything | Name the window: `--private Notepad` |
 | `off_target_window` | A guessed coordinate landed outside the bound window | Ask for the control by name instead of a position |
-| `background_focus` | The step would move the foreground window | Ask for a click at a point, or bring the window to the front |
+| `background_focus` | A step would move the foreground: focusing an element is refused in Background mode whatever window is in front | Ask for a click at a point, or press the control by element; bringing the window forward does not help |
 | `shortcuts with modifiers need drive mode` | `ctrl+s` and similar cannot be posted | Ask for the button or menu item instead |
 | `drive mode needs the app's consent flow` | Drive mode is not available in the headless client | Use background mode |
 | `confirm false … (the focused element is unknown)` | A step types into a control the accessibility layer cannot name, and the CLI has no way to answer the confirmation | Focus the field first, or use the app's own control |
