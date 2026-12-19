@@ -90,3 +90,14 @@ def test_code_fences_and_flush():
     out = parse_all(text)
     assert [c.verb for c in out] == ["click", "press", "done"]
     assert [c.index for c in out] == [0, 1, 2]
+
+
+def test_prompt_documents_the_backslash_escape_and_it_parses():
+    # #1765: a Windows path is written with \\, and the prompt has to say so;
+    # without it the model writes C:\Users\me\notes.txt and gets a Return.
+    from freefall.brain.prompt import system_prompt
+
+    prompt = system_prompt()
+    assert "\\\\ for one backslash" in prompt
+    assert r'type "C:\\Users\\me\\notes.txt"' in prompt
+    assert cmd(r'type "C:\\Users\\me\\notes.txt"').args["text"] == r"C:\Users\me\notes.txt"
