@@ -394,7 +394,16 @@ fn result_line(r: &crate::protocol::CommandResult) -> String {
     } else {
         r.error.as_deref().unwrap_or_default()
     };
-    format!("{} ok={} {}", r.cmd_id, r.ok, note)
+    // The route the result came back on: a post, real input, an element action, a
+    // no-op. Without it one ok=true cannot be told from another (#1966).
+    let route = r
+        .observed
+        .as_ref()
+        .and_then(|o| o.get("via"))
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
+    let via = if route.is_empty() { String::new() } else { format!(" via={route}") };
+    format!("{} ok={}{} {}", r.cmd_id, r.ok, via, note)
 }
 
 /// How long one keepalive read waits while the consent question is open.
