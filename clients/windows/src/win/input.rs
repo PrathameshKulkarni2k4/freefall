@@ -9,7 +9,7 @@
 use std::mem::ManuallyDrop;
 use std::time::{Duration, Instant};
 
-use freefall_client_core::backend::Input;
+use freefall_client_core::backend::{Accessibility, Input};
 use freefall_client_core::plan::{Held, PlannedEvent};
 use freefall_client_core::privacy::TargetBinding;
 use freefall_client_core::protocol::Mode;
@@ -795,6 +795,7 @@ impl Input for WinInput {
         events: &[PlannedEvent],
         mode: Mode,
         target: Option<TargetBinding>,
+        _ax: &mut dyn Accessibility,
     ) -> Result<&'static str, String> {
         match mode {
             Mode::Background => {
