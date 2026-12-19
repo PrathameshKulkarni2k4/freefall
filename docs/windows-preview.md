@@ -24,7 +24,7 @@ why, so a refusal reads as a rule rather than a bug.
 | Message | What it means | What to do |
 |---|---|---|
 | `background mode acts on one app: add --private APP` (exit 2) | Background mode with no `--private`; the client stops before it can send anything | Name the window: `--private Notepad` |
-| `off_target_window` | A guessed coordinate landed outside the bound window | Ask for the control by name instead of a position |
+| `off_target_window` | A coordinate landed outside the bound window, or on a window covering it | Keep the target **visible, not merely open**: a terminal over it makes every click land on the terminal. Ask for the control by name instead of a position |
 | `background_focus` | A step would move the foreground: focusing an element is refused in Background mode whatever window is in front | Ask for a click at a point, or press the control by element; bringing the window forward does not help |
 | `shortcuts with modifiers need drive mode` | `ctrl+s` and similar cannot be posted | Ask for the button or menu item instead |
 | `drive mode needs the app's consent flow` | Drive mode is not available in the headless client | Use background mode |
